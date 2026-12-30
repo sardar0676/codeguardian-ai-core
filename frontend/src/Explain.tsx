@@ -1,3 +1,4 @@
+import { PatchReview } from "./PatchReview";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { explainFinding } from "./api";
@@ -21,6 +22,7 @@ export function Explain({ id, index }: { id: string; index: string }) {
     </div>
     {e.ai && <><h2 className="font-semibold">AI suggestion (unverified)</h2><p className="whitespace-pre-wrap">{e.ai.explanation}</p><Code title="AI-suggested code" code={e.ai.suggested_code} /></>}
     {e.ai_error && <p className="text-sm text-amber-400">{e.ai_error}</p>}
+    <PatchReview id={id} index={index} ai={e.ai?.suggested_code} />
     <button className="btn" disabled={useAi && q.isFetching} onClick={() => useAi ? q.refetch() : setUseAi(true)}>Ask AI (sends this redacted line)</button>
   </div>;
 }
