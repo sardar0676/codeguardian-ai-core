@@ -2,6 +2,9 @@ import json, os, sqlite3
 from contextlib import closing
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from .ai import enrich
+from .explain import explain
 from .analyzer import scan
 from .loader import load
 
@@ -49,3 +52,32 @@ def get_scan(scan_id: int):
         row = c.execute("SELECT result FROM scans WHERE id=?", (scan_id,)).fetchone()
     if not row: raise HTTPException(404, "Scan not found")
     return {"id": scan_id, **json.loads(row[0])}
+
+class ExplainRequest(BaseModel):
+    use_ai: bool = False
+
+class AIResult(BaseModel):
+    explanation: str
+    suggested_code: str
+
+class Explanation(BaseModel):
+    meaning: str
+    danger: str
+    impact: str
+    practice: str
+    location: str
+    original: str
+    suggestion: str
+    kind: str
+    ai: AIResult | None
+    ai_error: str | None
+
+@app.post("/api/v1/scans/{scan_id}/findings/{index}/explain", response_model=Explanation)
+def explain_finding(scan_id: int, index: int, body: ExplainRequest):
+    findings = get_scan(scan_id)["findings"]
+    if not 0 <= index < len(findings):
+        raise HTTPException(404, "Finding not found")
+    result = explain(findings[index])
+    if body.use_ai:
+        result["ai"], result["ai_error"] = enrich(findings[index])
+    return result

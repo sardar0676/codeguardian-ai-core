@@ -20,3 +20,9 @@ Open http://localhost:5173
 
 No authentication yet: keep it bound to localhost.
 Score = 10000 / (100 + penalty); critical 10, high 6, medium 3, low 1. Internal metric only.
+
+## Optional AI
+    cd backend && cp .env.example .env   # set AI_PROVIDER and AI_MODEL
+    set -a; source .env; set +a
+    uvicorn app.main:app --host 127.0.0.1 --port 8000
+Without this, explanations are rule-based. AI is called only when you click Ask AI.

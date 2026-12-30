@@ -14,3 +14,5 @@ export function totals(scans: Summary[]): Record<string, number> {
 }
 export const isScan = (x: any): x is Scan => typeof x?.id === "number" && typeof x.score === "number" && Array.isArray(x.findings) && Array.isArray(x.warnings);
 export const isSummaries = (x: any): x is Summary[] => Array.isArray(x) && x.every(s => typeof s?.id === "number" && typeof s.counts === "object");
+export type Explanation = { meaning: string; danger: string; impact: string; practice: string; location: string; original: string; suggestion: string; kind: "line" | "example"; ai: { explanation: string; suggested_code: string } | null; ai_error: string | null };
+export const isExplanation = (x: any): x is Explanation => ["meaning", "danger", "impact", "practice", "location", "original", "suggestion"].every(k => typeof x?.[k] === "string");

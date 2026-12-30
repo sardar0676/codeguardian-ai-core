@@ -1,3 +1,4 @@
+import { Explain } from "./Explain";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -71,8 +72,7 @@ export function Results() {
       <Link className="text-cyan-400 underline" to={`/scans/${id}`}>← Scan #{id}</Link>
       <h1 className="text-xl font-bold">{f.title} <Badge s={f.severity} /></h1>
       <p className="break-all text-slate-400">{f.file}:{f.line} · {f.cwe} · {f.source} {f.rule}</p>
-      <pre className="overflow-x-auto rounded bg-black/40 p-3 text-sm"><code>{f.line} | {f.evidence}</code></pre>
-      <h2 className="font-semibold">Recommendation</h2><p>{f.recommendation}</p>
+      <Explain key={`${id}-${n}`} id={id} index={n} />
     </div>;
   }
   return <div className="space-y-4">
